@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>متجر الذاكرين 2 - تطبيق الطلبات</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* الأساسيات */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: 'Cairo', sans-serif; 
+            background-color: #000; 
+            display: flex; 
+            justify-content: center; 
+        }
+        .app-container { 
+            width: 100%; 
+            max-width: 430px; 
+            background: #ffffff; 
+            min-height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            position: relative;
+            padding-bottom: 90px;
+        }
+
+        /* الهيدر */
+        .header { 
+            background: #0f172a; 
+            color: #fff; 
+            text-align: center; 
+            padding: 30px 15px 20px; 
+        }
+        .header h1 { font-size: 2.2rem; font-weight: 900; margin-bottom: 5px; }
+        .header p { font-size: 1.1rem; color: #cbd5e1; font-weight: 700; }
+        .gold-text { color: #d4af37; }
+
+        /* شريط البحث */
+        .search-container {
+            background: #0f172a;
+            padding: 0 15px 15px 15px;
+            border-bottom: 5px solid #d4af37;
+        }
+        .search-input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 12px;
+            border: none;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            outline: none;
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+        .search-input::placeholder { color: #94a3b8; }
+
+        /* شريط الأقسام السريع */
+        .category-tabs {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 12px 15px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            -webkit-overflow-scrolling: touch; 
+        }
+        .category-tabs::-webkit-scrollbar { display: none; } 
+        .tab-btn {
+            background: #fff;
+            border: 1px solid #cbd5e1;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #334155;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        .tab-btn:active { background: #d4af37; color: #fff; border-color: #d4af37; }
+
+        /* عناوين الأقسام */
+        .section-title { 
+            background: linear-gradient(90deg, #f8fafc 0%, #e2e8f0 100%);
+            border-right: 5px solid #d4af37; 
+            padding: 10px 15px; 
+            margin: 10px 0 0 0; 
+            font-weight: 900; 
+            font-size: 1.2rem; 
+            color: #0f172a; 
+        }
+
+        /* قائمة المنتجات */
+        .product-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            border-bottom: 1px solid #e2e8f0;
+            background: #fff;
+        }
+        .product-name {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #1e293b;
+            flex-grow: 1;
+        }
+
+        /* أزرار الكمية */
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f1f5f9;
+            border-radius: 20px;
+            padding: 5px 8px;
+            border: 1px solid #e2e8f0;
+        }
+        .qty-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: #fff;
+            font-weight: 900;
+            font-size: 1.4rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            outline: none;
+            line-height: 0;
+            padding-bottom: 4px;
+        }
+        .qty-btn:active { background: #e2e8f0; }
+        .qty-btn.plus { color: #16a34a; }
+        .qty-btn.minus { color: #dc2626; }
+        .qty-value {
+            font-weight: 900;
+            font-size: 1.2rem;
+            width: 25px;
+            text-align: center;
+            color: #0f172a;
+        }
+
+        /* قسم التواصل السريع */
+        .contact-section {
+            padding: 20px 15px;
+            background: #fff;
+            border-top: 1px solid #e2e8f0;
+            text-align: center;
+        }
+        .contact-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 15px;
+        }
+        .social-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        .social-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 15px;
+            border-radius: 12px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #fff;
+            text-decoration: none;
+            flex: 1;
+        }
+        .btn-whatsapp { background: #25D366; }
+        .btn-phone { background: #3b82f6; }
+        .btn-insta { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+        .social-icon { width: 20px; height: 20px; fill: currentColor; }
+
+        /* معلومات التوصيل وملاحظات الطلبية */
+        .notes-container {
+            padding: 20px 15px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+        }
+        .notes-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .customer-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+            margin-bottom: 10px;
+        }
+        .customer-input:focus { border-color: #d4af37; }
+        
+        .location-wrapper {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .location-btn {
+            background: #e2e8f0;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 0 12px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            color: #0f172a;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .location-btn:active {
+            background: #cbd5e1;
+        }
+
+        .notes-input {
+            width: 100%;
+            height: 80px;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.95rem;
+            resize: none;
+            outline: none;
+        }
+        .notes-input:focus { border-color: #d4af37; }
+
+        /* شريط السلة السفلي */
+        .cart-bar {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 430px;
+            background: #0f172a;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 4px solid #d4af37;
+            z-index: 40;
+            transform: translateY(100%);
+            transition: transform 0.3s ease-out;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.3);
+        }
+        .cart-bar.active { transform: translateY(0); }
+        .cart-info { color: #fff; display: flex; flex-direction: column; }
+        .cart-info span { font-size: 0.85rem; color: #94a3b8; font-weight: 600; margin-bottom: 2px;}
+        .cart-info strong { font-size: 1.2rem; color: #d4af37; font-weight: 900; }
+        
+        .checkout-btn {
+            background: #16a34a;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 900;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- الهيدر بدون اللوكو -->
+        <div class="header">
+            <h1>متجر الذاكرين <span class="gold-text">2</span></h1>
+            <p>نظام طلبات الجملة السريع</p>
+        </div>
+
+        <!-- شريط البحث -->
+        <div class="search-container">
+            <input type="text" id="searchInput" class="search-input" placeholder="🔍 ابحث عن منتج (مثلاً: عصير، حار)..." onkeyup="filterProducts()">
+        </div>
+
+        <!-- شريط الأقسام السريع -->
+        <div class="category-tabs">
+            <button class="tab-btn" onclick="scrollToSection('sec-abujanna')">أبو جنة</button>
+            <button class="tab-btn" onclick="scrollToSection('sec-aboori')">عبوري</button>
+            <button class="tab-btn" onclick="scrollToSection('sec-skonono')">سكونونو</button>
+            <button class="tab-btn" onclick="scrollToSection('sec-daaboul')">سالم دعبول</button>
+            <button class="tab-btn" onclick="scrollToSection('sec-alaseel')">الأصيل</button>
+            <button class="tab-btn" onclick="scrollToSection('sec-other')">أخرى</button>
+        </div>
+
+        <!-- قائمة المنتجات -->
+        <div id="productList" style="flex-grow: 1;">
+            
+            <div class="section-title" id="sec-abujanna">منتجات أبو جنة</div>
+            <div class="product-item">
+                <div class="product-name">شامية جبن</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('شامية جبن', 'p1', 1)">+</button><span class="qty-value" id="qty-p1">0</span><button class="qty-btn minus" onclick="updateQty('شامية جبن', 'p1', -1)">-</button></div>
+            </div>
+            <div class="product-item">
+                <div class="product-name">شامية حار وحلو</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('شامية حار وحلو', 'p2', 1)">+</button><span class="qty-value" id="qty-p2">0</span><button class="qty-btn minus" onclick="updateQty('شامية حار وحلو', 'p2', -1)">-</button></div>
+            </div>
+            <div class="product-item">
+                <div class="product-name">جبس فستق (أبو جنة)</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('جبس فستق (أبو جنة)', 'p3', 1)">+</button><span class="qty-value" id="qty-p3">0</span><button class="qty-btn minus" onclick="updateQty('جبس فستق (أبو جنة)', 'p3', -1)">-</button></div>
+            </div>
+            <div class="product-item">
+                <div class="product-name">جبس جبن (أبو جنة)</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('جبس جبن (أبو جنة)', 'p4', 1)">+</button><span class="qty-value" id="qty-p4">0</span><button class="qty-btn minus" onclick="updateQty('جبس جبن (أبو جنة)', 'p4', -1)">-</button></div>
+            </div>
+            <div class="product-item">
+                <div class="product-name">بسكت جوكليت</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('بسكت جوكليت', 'p5', 1)">+</button><span class="qty-value" id="qty-p5">0</span><button class="qty-btn minus" onclick="updateQty('بسكت جوكليت', 'p5', -1)">-</button></div>
+            </div>
+            <div class="product-item">
+                <div class="product-name">نودلز خضار</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('نودلز خضار', 'p6', 1)">+</button><span class="qty-value" id="qty-p6">0</span><button class="qty-btn minus" onclick="updateQty('نودلز خضار', 'p6', -1)">-</button></div>
+            </div>
+            <div class="product-item">
+                <div class="product-name">نودلز دجاج</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('نودلز دجاج', 'p7', 1)">+</button><span class="qty-value" id="qty-p7">0</span><button class="qty-btn minus" onclick="updateQty('نودلز دجاج', 'p7', -1)">-</button></div>
+            </div>
+            <div class="product-item">
+                <div class="product-name">عصير برتقال</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('عصير برتقال', 'p8', 1)">+</button><span class="qty-value" id="qty-p8">0</span><button class="qty-btn minus" onclick="updateQty('عصير برتقال', 'p8', -1)">-</button></div>
+            </div>
+            <div class="product-item">
+                <div class="product-name">عصير فراولة وكرز</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('عصير فراولة وكرز', 'p9', 1)">+</button><span class="qty-value" id="qty-p9">0</span><button class="qty-btn minus" onclick="updateQty('عصير فراولة وكرز', 'p9', -1)">-</button></div>
+            </div>
+            <div class="product-item">
+                <div class="product-name">عصير عنب</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('عصير عنب', 'p10', 1)">+</button><span class="qty-value" id="qty-p10">0</span><button class="qty-btn minus" onclick="updateQty('عصير عنب', 'p10', -1)">-</button></div>
+            </div>
+            <div class="product-item">
+                <div class="product-name">عصير خوخ</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('عصير خوخ', 'p11', 1)">+</button><span class="qty-value" id="qty-p11">0</span><button class="qty-btn minus" onclick="updateQty('عصير خوخ', 'p11', -1)">-</button></div>
+            </div>
+            <div class="product-item">
+                <div class="product-name">فوريو أزرق</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('فوريو أزرق', 'p12', 1)">+</button><span class="qty-value" id="qty-p12">0</span><button class="qty-btn minus" onclick="updateQty('فوريو أزرق', 'p12', -1)">-</button></div>
+            </div>
+            <div class="product-item">
+                <div class="product-name">فوريو أحمر</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('فوريو أحمر', 'p13', 1)">+</button><span class="qty-value" id="qty-p13">0</span><button class="qty-btn minus" onclick="updateQty('فوريو أحمر', 'p13', -1)">-</button></div>
+            </div>
+            <div class="product-item">
+                <div class="product-name">فوريو وردي</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('فوريو وردي', 'p14', 1)">+</button><span class="qty-value" id="qty-p14">0</span><button class="qty-btn minus" onclick="updateQty('فوريو وردي', 'p14', -1)">-</button></div>
+            </div>
+            <div class="product-item">
+                <div class="product-name">فوريو أخضر</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('فوريو أخضر', 'p15', 1)">+</button><span class="qty-value" id="qty-p15">0</span><button class="qty-btn minus" onclick="updateQty('فوريو أخضر', 'p15', -1)">-</button></div>
+            </div>
+            <div class="product-item">
+                <div class="product-name">فوريو رصاصي</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('فوريو رصاصي', 'p16', 1)">+</button><span class="qty-value" id="qty-p16">0</span><button class="qty-btn minus" onclick="updateQty('فوريو رصاصي', 'p16', -1)">-</button></div>
+            </div>
+
+            <div class="section-title" id="sec-aboori">منتجات عبوري</div>
+            <div class="product-item">
+                <div class="product-name">عبوري باربكيو</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('عبوري باربكيو', 'p17', 1)">+</button><span class="qty-value" id="qty-p17">0</span><button class="qty-btn minus" onclick="updateQty('عبوري باربكيو', 'p17', -1)">-</button></div>
+            </div>
+            <div class="product-item">
+                <div class="product-name">عبوري جبن</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('عبوري جبن', 'p18', 1)">+</button><span class="qty-value" id="qty-p18">0</span><button class="qty-btn minus" onclick="updateQty('عبوري جبن', 'p18', -1)">-</button></div>
+            </div>
+
+            <div class="section-title" id="sec-skonono">منتجات سكونونو</div>
+            <div class="product-item">
+                <div class="product-name">سكونونو مطرها</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('سكونونو مطرها', 'p19', 1)">+</button><span class="qty-value" id="qty-p19">0</span><button class="qty-btn minus" onclick="updateQty('سكونونو مطرها', 'p19', -1)">-</button></div>
+            </div>
+            <div class="product-item">
+                <div class="product-name">سكونونو شعللها</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('سكونونو شعللها', 'p20', 1)">+</button><span class="qty-value" id="qty-p20">0</span><button class="qty-btn minus" onclick="updateQty('سكونونو شعللها', 'p20', -1)">-</button></div>
+            </div>
+            <div class="product-item">
+                <div class="product-name">سكونونو غيمها</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('سكونونو غيمها', 'p21', 1)">+</button><span class="qty-value" id="qty-p21">0</span><button class="qty-btn minus" onclick="updateQty('سكونونو غيمها', 'p21', -1)">-</button></div>
+            </div>
+
+            <div class="section-title" id="sec-daaboul">منتجات سالم دعبول</div>
+            <div class="product-item">
+                <div class="product-name">سالم دعبول جبنة</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('سالم دعبول جبنة', 'p22', 1)">+</button><span class="qty-value" id="qty-p22">0</span><button class="qty-btn minus" onclick="updateQty('سالم دعبول جبنة', 'p22', -1)">-</button></div>
+            </div>
+            <div class="product-item">
+                <div class="product-name">سالم دعبول كباب</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('سالم دعبول كباب', 'p23', 1)">+</button><span class="qty-value" id="qty-p23">0</span><button class="qty-btn minus" onclick="updateQty('سالم دعبول كباب', 'p23', -1)">-</button></div>
+            </div>
+
+            <div class="section-title" id="sec-alaseel">منتجات الأصيل</div>
+            <div class="product-item">
+                <div class="product-name">جبس فستق (الأصيل)</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('جبس فستق (الأصيل)', 'p24', 1)">+</button><span class="qty-value" id="qty-p24">0</span><button class="qty-btn minus" onclick="updateQty('جبس فستق (الأصيل)', 'p24', -1)">-</button></div>
+            </div>
+            <div class="product-item">
+                <div class="product-name">بوشار سامان</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('بوشار سامان', 'p25', 1)">+</button><span class="qty-value" id="qty-p25">0</span><button class="qty-btn minus" onclick="updateQty('بوشار سامان', 'p25', -1)">-</button></div>
+            </div>
+
+            <div class="section-title" id="sec-other">منتجات أخرى</div>
+            <div class="product-item">
+                <div class="product-name">تايقر</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('تايقر', 'p26', 1)">+</button><span class="qty-value" id="qty-p26">0</span><button class="qty-btn minus" onclick="updateQty('تايقر', 'p26', -1)">-</button></div>
+            </div>
+            <div class="product-item">
+                <div class="product-name">مياه الصبا (گلاصات)</div>
+                <div class="qty-controls"><button class="qty-btn plus" onclick="updateQty('مياه الصبا (گلاصات)', 'p27', 1)">+</button><span class="qty-value" id="qty-p27">0</span><button class="qty-btn minus" onclick="updateQty('مياه الصبا (گلاصات)', 'p27', -1)">-</button></div>
+            </div>
+
+        </div>
+
+        <!-- أزرار التواصل السريع والانستغرام -->
+        <div class="contact-section">
+            <h3 class="contact-title">تواصل معنا للاستفسار</h3>
+            <div class="social-buttons">
+                <!-- زر واتساب -->
+                <a href="https://wa.me/9647772067968" class="social-btn btn-whatsapp" target="_blank">
+                    <svg class="social-icon" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+                    واتساب
+                </a>
+                <!-- زر اتصال -->
+                <a href="tel:+9647772067968" class="social-btn btn-phone">
+                    <svg class="social-icon" viewBox="0 0 24 24"><path d="M20 15.5c-1.25 0-2.45-.2-3.57-.57a1.02 1.02 0 0 0-1.02.24l-2.2 2.2a15.045 15.045 0 0 1-6.59-6.59l2.2-2.21a.96.96 0 0 0 .25-1A11.36 11.36 0 0 1 8.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1z"/></svg>
+                    اتصال
+                </a>
+                <!-- زر انستغرام -->
+                <a href="https://www.instagram.com/reme.mbering2?igsh=MW03bDI0amVyeGdwcw==" class="social-btn btn-insta" target="_blank">
+                    <svg class="social-icon" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+                    انستغرام
+                </a>
+            </div>
+        </div>
+
+        <!-- معلومات التوصيل وملاحظات الطلبية -->
+        <div class="notes-container">
+            <label class="notes-title">🚚 معلومات التوصيل (مطلوب)</label>
+            <input type="text" id="shopName" class="customer-input" placeholder="اسم المحل" oninput="updateCartUI()">
+            
+            <div class="location-wrapper">
+                <input type="text" id="shopLocation" class="customer-input" placeholder="عنوان التوصيل / أقرب نقطة دالة" style="margin-bottom: 0;" oninput="updateCartUI()">
+                <button id="getLocationBtn" type="button" class="location-btn" onclick="getCurrentLocation()">
+                    📍 موقعي
+                </button>
+            </div>
+            
+            <label class="notes-title" style="margin-top: 15px;" for="orderNotes">📝 ملاحظات إضافية (اختياري)</label>
+            <textarea id="orderNotes" class="notes-input" placeholder="اكتب ملاحظاتك هنا، مثلاً: وقت التوصيل المناسب، أو استبدال نكهة إذا خلصانة..." oninput="updateCartUI()"></textarea>
+        </div>
+
+    </div>
+
+    <!-- شريط السلة السفلي -->
+    <div class="cart-bar" id="cartBar">
+        <div class="cart-info">
+            <span>إجمالي الطلبية</span>
+            <strong id="cartTotal">0 مادة</strong>
+        </div>
+        <a id="whatsappLink" href="javascript:void(0)" target="_blank" class="checkout-btn" onclick="return checkCart(event)">
+            إرسال للواتساب
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+        </a>
+    </div>
+
+    <script type="text/javascript">
+        // المتغيرات
+        var cartData = {}; 
+        var phoneNum = "9647772067968";
+
+        // دالة البحث السريع
+        function filterProducts() {
+            var input = document.getElementById('searchInput').value.toLowerCase();
+            var items = document.getElementsByClassName('product-item');
+            var sections = document.getElementsByClassName('section-title');
+
+            for (var i = 0; i < items.length; i++) {
+                var name = items[i].querySelector('.product-name').innerText.toLowerCase();
+                if (name.includes(input)) {
+                    items[i].style.display = "flex";
+                } else {
+                    items[i].style.display = "none";
+                }
+            }
+
+            var currentSection = null;
+            var hasVisibleItems = false;
+            var allElements = document.getElementById('productList').children;
+            
+            for (var j = 0; j < allElements.length; j++) {
+                var el = allElements[j];
+                if (el.className.includes('section-title')) {
+                    if (currentSection && !hasVisibleItems) {
+                        currentSection.style.display = "none";
+                    }
+                    currentSection = el;
+                    hasVisibleItems = false;
+                    currentSection.style.display = "block";
+                } else if (el.className.includes('product-item')) {
+                    if (el.style.display !== "none") {
+                        hasVisibleItems = true;
+                    }
+                }
+            }
+            if (currentSection && !hasVisibleItems) {
+                currentSection.style.display = "none";
+            }
+        }
+
+        // دالة التنقل السريع
+        function scrollToSection(sectionId) {
+            var section = document.getElementById(sectionId);
+            if(section) {
+                document.getElementById('searchInput').blur(); 
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // دالة تحديث الكميات
+        function updateQty(item, safeId, change) {
+            if (!cartData[item]) {
+                cartData[item] = 0;
+            }
+            
+            var newQty = cartData[item] + change;
+            if (newQty < 0) newQty = 0; 
+            
+            cartData[item] = newQty;
+            
+            document.getElementById('qty-' + safeId).innerText = newQty;
+            updateCartUI();
+        }
+        
+        // دالة الحصول على الموقع الجغرافي
+        function getCurrentLocation() {
+            var locBtn = document.getElementById('getLocationBtn');
+            var locInput = document.getElementById('shopLocation');
+            
+            if (navigator.geolocation) {
+                locBtn.innerText = "⏳...";
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    var lat = position.coords.latitude;
+                    var lon = position.coords.longitude;
+                    var mapsLink = "https://maps.google.com/?q=" + lat + "," + lon;
+                    
+                    locInput.value = mapsLink;
+                    locBtn.innerText = "✅ تم";
+                    updateCartUI();
+                }, function(error) {
+                    alert("تعذر الحصول على موقعك الجغرافي. قد يكون الـ GPS معطلاً أو لم تمنح الصلاحية للمتصفح. يرجى كتابة العنوان يدوياً.");
+                    locBtn.innerText = "📍 موقعي";
+                }, {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                });
+            } else {
+                alert("متصفحك لا يدعم ميزة تحديد الموقع الجغرافي.");
+            }
+        }
+
+        // دالة تحديث السلة وإعداد رسالة الواتساب
+        function updateCartUI() {
+            var totalItems = 0;
+            var orderText = "*طلب جديد من متجر الذاكرين 2* 🛒\n\nالسلام عليكم، أود طلب المواد التالية:\n--------------------------\n";
+            var hasItems = false;
+
+            for (var item in cartData) {
+                if (cartData[item] > 0) {
+                    var qty = cartData[item];
+                    totalItems += qty;
+                    orderText += "▪️ " + item + " : *" + qty + "* كارتون/قطعة\n";
+                    hasItems = true;
+                }
+            }
+
+            orderText += "--------------------------\n";
+            
+            // معلومات التوصيل
+            var shopName = document.getElementById('shopName').value.trim();
+            var shopLocation = document.getElementById('shopLocation').value.trim();
+            
+            if (shopName !== "" || shopLocation !== "") {
+                orderText += "🚚 *معلومات التوصيل:*\n";
+                if (shopName !== "") orderText += "اسم المحل: " + shopName + "\n";
+                if (shopLocation !== "") orderText += "العنوان/اللوكيشن: " + shopLocation + "\n";
+                orderText += "--------------------------\n";
+            }
+
+            // الملاحظات
+            var notes = document.getElementById('orderNotes').value.trim();
+            if (notes !== "") {
+                orderText += "📝 *ملاحظات إضافية:* \n" + notes + "\n--------------------------\n";
+            }
+
+            orderText += "الرجاء تأكيد استلام الطلبية وتجهيزها.";
+
+            var cartBar = document.getElementById('cartBar');
+            var whatsappLink = document.getElementById('whatsappLink');
+
+            // تحديث الأرقام بالشريط الأخضر جوه
+            document.getElementById('cartTotal').innerText = totalItems + ' كارتون/قطعة';
+
+            if (totalItems > 0) {
+                cartBar.classList.add('active');
+                whatsappLink.href = "https://wa.me/" + phoneNum + "?text=" + encodeURIComponent(orderText);
+            } else {
+                cartBar.classList.remove('active');
+                whatsappLink.href = "javascript:void(0)";
+            }
+        }
+
+        function checkCart(e) {
+            var total = 0;
+            for (var item in cartData) total += cartData[item];
+            
+            // التحقق من وجود منتجات بالسلة
+            if (total === 0) {
+                e.preventDefault(); 
+                alert("السلة فارغة، الرجاء اختيار منتجات أولاً.");
+                return false;
+            }
+
+            // التحقق من إدخال اسم المحل والعنوان
+            var shopName = document.getElementById('shopName').value.trim();
+            var shopLocation = document.getElementById('shopLocation').value.trim();
+
+            if (shopName === "" || shopLocation === "") {
+                e.preventDefault();
+                alert("الرجاء إدخال اسم المحل وعنوان التوصيل لإتمام الطلب بنجاح.");
+                
+                // التركيز على الحقل الفارغ
+                if (shopName === "") {
+                    document.getElementById('shopName').focus();
+                } else {
+                    document.getElementById('shopLocation').focus();
+                }
+                return false;
+            }
+
+            return true;
+        }
+    </script>
+</body>
+</html>
